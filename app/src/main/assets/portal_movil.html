@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Paso 1.2: metaetiqueta viewport para que la página se ajuste al ancho real del celular -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de soporte ServiFix</title>
+<style>
+  :root { --azul: #0B5CAD; --gris: #5f6b7a; --borde: #c9d3df; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
+    background: #f4f7fb; color: #1b2733;
+  }
+  h1 { font-size: 20px; color: var(--azul); margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: var(--gris); font-size: 14px; }
+  .card { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+
+  /* Controles táctiles: alto mínimo 48px (equivalente a los 48dp recomendados en Android)
+     y fuente de 16px para que el navegador NO haga zoom automático al enfocar el campo. */
+  input[type="text"], select {
+    width: 100%; min-height: 48px; padding: 10px 12px;
+    font-size: 16px; border: 1px solid var(--borde); border-radius: 8px; background: #fff;
+  }
+  input[type="text"]:focus, select:focus { outline: 2px solid var(--azul); border-color: var(--azul); }
+
+  .check { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; font-size: 15px; }
+  .check input { width: 24px; height: 24px; }
+
+  button {
+    width: 100%; min-height: 48px; margin-top: 18px;
+    font-size: 16px; font-weight: 600; color: #fff; background: var(--azul);
+    border: 0; border-radius: 8px;
+  }
+  button:active { filter: brightness(0.85); transform: scale(0.99); }   /* retroalimentación táctil */
+
+  #resultado { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 14px; display: none; }
+  #resultado.ok  { display: block; background: #e6f4ea; color: #1e6b34; border: 1px solid #b7dfc2; }
+  #resultado.err { display: block; background: #fdecea; color: #a12622; border: 1px solid #f5c2be; }
+
+  .ua { margin-top: 16px; font-size: 12px; color: var(--gris); word-break: break-all; }
+  .ua b { color: #1b2733; }
+</style>
+</head>
+<body>
+  <h1>Portal de soporte ServiFix</h1>
+  <p class="sub">Centro de ayuda móvil · contenido web dentro de la app</p>
+
+  <div class="card">
+    <!-- Control 1: campo de texto -->
+    <label for="asunto">Describe tu problema</label>
+    <input type="text" id="asunto" placeholder="Ej: No hay internet en la sede" autocomplete="off">
+
+    <!-- Control 2: lista desplegable -->
+    <label for="categoria">Categoría</label>
+    <select id="categoria">
+      <option value="">Selecciona una opción…</option>
+      <option value="red">Red / Internet</option>
+      <option value="equipos">Equipos de cómputo</option>
+      <option value="servidores">Servidores</option>
+      <option value="seguridad">Seguridad informática</option>
+    </select>
+
+    <!-- Control 3: casilla de verificación -->
+    <div class="check">
+      <input type="checkbox" id="urgente">
+      <label for="urgente" style="margin:0;font-weight:400">Es urgente (afecta a toda la sede)</label>
+    </div>
+
+    <!-- Control 4: botón de acción con retroalimentación visual -->
+    <button type="button" id="enviar">Enviar solicitud de ayuda</button>
+    <div id="resultado" role="status"></div>
+  </div>
+
+  <!-- Útil para la Prueba B del laboratorio: muestra el User-Agent con el que se renderiza esta página -->
+  <p class="ua"><b>User-Agent:</b> <span id="ua"></span></p>
+
+<script>
+  document.getElementById('ua').textContent = navigator.userAgent;
+
+  document.getElementById('enviar').addEventListener('click', function () {
+    var asunto = document.getElementById('asunto').value.trim();
+    var categoria = document.getElementById('categoria');
+    var urgente = document.getElementById('urgente').checked;
+    var caja = document.getElementById('resultado');
+
+    if (!asunto || !categoria.value) {
+      caja.className = 'err';
+      caja.textContent = 'Completa la descripción y elige una categoría.';
+      return;
+    }
+    caja.className = 'ok';
+    caja.textContent = 'Solicitud registrada: "' + asunto + '" · ' +
+      categoria.options[categoria.selectedIndex].text + (urgente ? ' · URGENTE' : '');
+  });
+</script>
+</body>
+</html>
